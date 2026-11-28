@@ -187,10 +187,20 @@
 <template>
   <div class="game">
     <h1>Stronger Twister</h1>
+    <div v-if="currentPlayer" class="turn-banner">
+      <div class="turn-icon"></div>
+      <div>
+        <h2 v-if="isMyTurn">It's your turn!</h2>
+        <h2 v-else>It's {{ currentPlayer.name }}'s turn!</h2>
+        <p v-if="isMyTurn">
+          Spin the wheel!
+        </p>
 
-    <h2 v-if="currentPlayer">{{ currentPlayer.name }}&#39;s Turn</h2>
-
-    <p v-if="!isMyTurn">Waiting for the current player...</p>
+        <p v-else>
+          Waiting for your turn...
+        </p>
+      </div>
+    </div>
 
     <div class="spin-card">
       <div class="spin-text">Spin</div>
@@ -387,4 +397,29 @@
   .deck-button:hover {
     background-color: #eeeeee;
   }
+
+/* Turn banner */
+
+.turn-banner {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 12px;
+  margin-bottom: 22px;
+
+  background-color: #ffffff;
+  border: 2px solid #222;
+  border-radius: 18px;
+
+  box-shadow: 5px 4px 0px #222;
+
+  text-align: center;
+}
+
+.turn-banner h2 {
+  font-size: 20px;
+  font-weight: 900;
+  margin: 0;
+  color: #222;
+  letter-spacing: 0.5px;
+}
 </style>
