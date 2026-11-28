@@ -337,20 +337,24 @@ load a card when the page opens
   }
 
   .card.green {
-    background-color: #4de04f;
+    background-color: #4d9bf5;
   }
 
   .card.blue {
-    background-color: #57a5ee;
+    background-color: #4d9bf5;
   }
 
   .card.red {
-    background-color: #ff3c3c;
+    background-color: #e52e32;
   }
 
   .card.purple {
-    background-color: #cf47c4;
+    background-color: #7774d9;
   }
+
+  /* background: conic-gradient(
+    #f7f522 90deg 180deg, dk wat this is lol
+  ); */
 
   .card-front,
   .card-back {
