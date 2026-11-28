@@ -1,54 +1,186 @@
 <script setup lang="ts">
+  import { ref, computed, onMounted, onUnmounted } from 'vue'
+  import type { Socket } from 'socket.io-client'
+
   const route = useRoute()
-  const pin = route.query.pin // Reads the forwarded PIN
-  const players = ref([])
 
-  function usePinAndPlayers() {
-    //$socket.emit('Start_Game', { pin: pin })
-    // navigateTo('.. have info stuff')
-    console.log('Pin Name:', pin, 'Players:', players.value)
-  }
+  const cardClicked = useState<boolean>('cardClicked', () => false)
 
-  onMounted(() => {
-    usePinAndPlayers()
+  const pin = route.query.pin
+  const roomPin = typeof pin === 'string' ? pin : pin?.[0]
+  const playerName = computed(() => {
+    const qName = route.query.name
+    if (typeof qName === 'string' && qName) return qName
+    if (roomPin && typeof window !== 'undefined') {
+      return sessionStorage.getItem(`player_name_${roomPin}`) || ''
+    }
+    return ''
   })
 
-  type SpinnerColor = 'blue' | 'yellow' | 'red' | 'purple'
+  const players = ref<Player[]>([])
+  const currentTurnIndex = ref(0)
 
   const isSpinning = ref(false)
-
   const selectedColor = useState<SpinnerColor | null>('selectedColor', () => null)
-
-  const colors: SpinnerColor[] = ['blue', 'yellow', 'red', 'purple']
-
-  //Selecting random color from the spinner
 
   const rotation = ref(0)
   const spinDuration = 2000
 
-  const spin = () => {
-    if (isSpinning.value) return
+  type SpinnerColor = 'blue' | 'yellow' | 'red' | 'purple'
 
+  interface Player {
+    id: string
+    name: string
+    cardsRead: number
+  }
+
+  // Get your existing Socket.IO client
+  const socket = useNuxtApp().$socket as Socket
+
+  // Find whose turn it is
+  const currentPlayer = computed(() => {
+    return players.value[currentTurnIndex.value]
+  })
+
+  const isMyTurn = computed(() => {
+    if (!currentPlayer.value) return false
+    // Match by socket id or by student name
+    return (
+      currentPlayer.value.id === socket.id ||
+      (!!playerName.value &&
+        currentPlayer.value.name.toLowerCase() === playerName.value.toLowerCase())
+    )
+  })
+
+  // Colors in the same order as the wheel
+  const colors: SpinnerColor[] = ['blue', 'yellow', 'red', 'purple']
+
+  // Server tells us which color was selected
+  function handleSpinResult(data: { color: SpinnerColor; player: string }) {
     isSpinning.value = true
-    selectedColor.value = null
+    selectedColor.value = data.color
 
-    const index = Math.floor(Math.random() * colors.length)
-    const color = colors[index]!
+    const index = colors.indexOf(data.color)
 
-    // Each slice is 90° wide. Its center is 45°, 135°, 225°, or 315°.
+    // Center of the selected slice
     const sliceCenter = index * 90 + 45
 
-    // Rotate the chosen slice's center to the pointer at the top.
+    // Move the selected slice to the pointer
     const targetAngle = (360 - sliceCenter) % 360
+
     const currentAngle = rotation.value % 360
+
     const extraDegrees = (targetAngle - currentAngle + 360) % 360
 
+    // Spin 4 full rotations plus the remaining angle
     rotation.value += 4 * 360 + extraDegrees
 
     setTimeout(() => {
-      selectedColor.value = color
       isSpinning.value = false
     }, spinDuration)
+  }
+
+  function handleDeckClick() {
+    cardClicked.value = true
+    navigateTo({
+      path: '/Cards',
+      query: {
+        pin: roomPin,
+        ...(playerName.value ? { name: playerName.value } : {}),
+      },
+    })
+  }
+
+  // Server updates whose turn it is
+  function handleTurnUpdate(data: { currentTurnIndex: number; activePlayer: Player }) {
+    currentTurnIndex.value = data.currentTurnIndex
+    selectedColor.value = null
+    cardClicked.value = false
+  }
+
+  // Game starts
+  function handleGameStarted(data: { players: Player[]; currentTurnIndex: number }) {
+    players.value = data.players
+    currentTurnIndex.value = data.currentTurnIndex
+    selectedColor.value = null
+    cardClicked.value = false
+  }
+
+  // Server rejects an action
+  function handleSpinError(data: { message: string }) {
+    alert(data.message)
+  }
+
+  function handleGenericError(data: { message: string }) {
+    alert(data.message)
+  }
+
+  // Ask server to spin
+  function spin() {
+    if (isSpinning.value) return
+
+    if (!isMyTurn.value) {
+      alert('It is not your turn!')
+      return
+    }
+
+    if (selectedColor.value) {
+      alert('You have already spun this turn!')
+      return
+    }
+
+    socket.emit('SPIN_REQUEST', {
+      pin: roomPin,
+    })
+  }
+
+  // End turn
+  function endTurn() {
+    if (!isMyTurn.value) return
+
+    if (!selectedColor.value) {
+      alert('You must spin first!')
+      return
+    }
+
+    socket.emit('END_TURN', {
+      pin: roomPin,
+    })
+  }
+
+  function syncGameState() {
+    socket.emit('GET_GAME_STATE', {
+      pin: roomPin,
+      name: playerName.value,
+    })
+  }
+
+  onMounted(() => {
+    socket.on('SPIN_RESULT', handleSpinResult)
+    socket.on('TURN_UPDATE', handleTurnUpdate)
+    socket.on('GAME_STARTED', handleGameStarted)
+    socket.on('SPIN_ERROR', handleSpinError)
+    socket.on('ERROR', handleGenericError)
+    socket.on('GAME_STATE', handleGameState)
+    socket.on('connect', syncGameState)
+
+    // Request the current game information and attach player identity
+    syncGameState()
+  })
+
+  onUnmounted(() => {
+    socket.off('SPIN_RESULT', handleSpinResult)
+    socket.off('TURN_UPDATE', handleTurnUpdate)
+    socket.off('GAME_STARTED', handleGameStarted)
+    socket.off('SPIN_ERROR', handleSpinError)
+    socket.off('ERROR', handleGenericError)
+    socket.off('GAME_STATE', handleGameState)
+    socket.off('connect', syncGameState)
+  })
+
+  function handleGameState(data: { players: Player[]; currentTurnIndex: number }) {
+    players.value = data.players
+    currentTurnIndex.value = data.currentTurnIndex
   }
 </script>
 
@@ -56,13 +188,17 @@
   <div class="game">
     <h1>Stronger Twister</h1>
 
+    <h2 v-if="currentPlayer">{{ currentPlayer.name }}&#39;s Turn</h2>
+
+    <p v-if="!isMyTurn">Waiting for the current player...</p>
+
     <div class="spin-card">
       <div class="spin-text">Spin</div>
 
       <div class="wheel-container">
         <div class="pointer" aria-hidden="true"></div>
 
-        <button
+        <!-- <button
           type="button"
           class="wheel"
           aria-label="Spin the wheel"
@@ -72,11 +208,21 @@
             transitionDuration: `${spinDuration}ms`,
           }"
           @click="spin"
+        ></button> -->
+        <button
+          type="button"
+          class="wheel"
+          :disabled="!isMyTurn || isSpinning || selectedColor !== null"
+          :style="{
+            transform: `rotate(${rotation}deg)`,
+            transitionDuration: `${spinDuration}ms`,
+          }"
+          @click="spin"
         ></button>
       </div>
     </div>
 
-    <p v-if="selectedColor">Selected color: {{ selectedColor }}</p>
+    <!-- <p v-if="selectedColor">Selected color: {{ selectedColor }}</p>
 
     <button
       class="deck-button"
@@ -84,6 +230,25 @@
       @click="navigateTo('/Cards')"
     >
       Deck!
+    </button> -->
+    <p v-if="selectedColor">Selected color is: {{ selectedColor }}</p>
+
+    <button
+      v-if="!cardClicked"
+      class="deck-button"
+      :disabled="!isMyTurn || isSpinning || !selectedColor"
+      @click="handleDeckClick"
+    >
+      Deck!
+    </button>
+
+    <button
+      v-else
+      class="deck-button"
+      :disabled="!isMyTurn || isSpinning || !selectedColor"
+      @click="endTurn"
+    >
+      End Turn!
     </button>
   </div>
 </template>
@@ -159,6 +324,11 @@
     transition-property: transform;
     transition-timing-function: ease-out;
   }
+  /* disabled state for the wheel */
+  .wheel:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
   /* Pointer */
   .pointer {
     position: absolute;
@@ -175,7 +345,7 @@
     border-top: 16px solid black;
   }
 
-  /* spinning */
+  /* spinning
   .spinning {
     animation: spin 2s ease-out;
   }
@@ -188,7 +358,7 @@
     to {
       transform: rotate(1440deg);
     }
-  }
+  } */
 
   /* Pointer */
   .wheel-container {
