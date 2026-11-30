@@ -20,8 +20,7 @@
 <template>
   <UApp>
     <div
-      class="flex min-h-screen flex-col bg-white text-gray-900 transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100"
-    >
+      class="flex min-h-screen flex-col bg-white text-gray-900 transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100" *    >
       <!-- <Global Template Header (hidden on full-screen pages like /admin/setup) -->
       <header
         v-if="!isFullScreenGamePage"

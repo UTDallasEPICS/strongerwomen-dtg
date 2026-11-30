@@ -4,18 +4,10 @@
 
   const route = useRoute()
 
-  const cardClicked = useState<boolean>('cardClicked', () => false)
+  const cardClicked = ref(false)
 
   const pin = route.query.pin
   const roomPin = typeof pin === 'string' ? pin : pin?.[0]
-  const playerName = computed(() => {
-    const qName = route.query.name
-    if (typeof qName === 'string' && qName) return qName
-    if (roomPin && typeof window !== 'undefined') {
-      return sessionStorage.getItem(`player_name_${roomPin}`) || ''
-    }
-    return ''
-  })
 
   const players = ref<Player[]>([])
   const currentTurnIndex = ref(0)
@@ -43,13 +35,7 @@
   })
 
   const isMyTurn = computed(() => {
-    if (!currentPlayer.value) return false
-    // Match by socket id or by student name
-    return (
-      currentPlayer.value.id === socket.id ||
-      (!!playerName.value &&
-        currentPlayer.value.name.toLowerCase() === playerName.value.toLowerCase())
-    )
+    return currentPlayer.value?.id === socket.id
   })
 
   // Colors in the same order as the wheel
@@ -81,13 +67,10 @@
   }
 
   function handleDeckClick() {
-    cardClicked.value = true
+    cardClicked.value = true 
     navigateTo({
       path: '/Cards',
-      query: {
-        pin: roomPin,
-        ...(playerName.value ? { name: playerName.value } : {}),
-      },
+      query: { pin: roomPin },
     })
   }
 
@@ -95,23 +78,16 @@
   function handleTurnUpdate(data: { currentTurnIndex: number; activePlayer: Player }) {
     currentTurnIndex.value = data.currentTurnIndex
     selectedColor.value = null
-    cardClicked.value = false
-  }
+  } //here?
 
   // Game starts
   function handleGameStarted(data: { players: Player[]; currentTurnIndex: number }) {
     players.value = data.players
     currentTurnIndex.value = data.currentTurnIndex
-    selectedColor.value = null
-    cardClicked.value = false
   }
 
   // Server rejects an action
   function handleSpinError(data: { message: string }) {
-    alert(data.message)
-  }
-
-  function handleGenericError(data: { message: string }) {
     alert(data.message)
   }
 
@@ -148,24 +124,18 @@
     })
   }
 
-  function syncGameState() {
-    socket.emit('GET_GAME_STATE', {
-      pin: roomPin,
-      name: playerName.value,
-    })
-  }
-
   onMounted(() => {
     socket.on('SPIN_RESULT', handleSpinResult)
     socket.on('TURN_UPDATE', handleTurnUpdate)
     socket.on('GAME_STARTED', handleGameStarted)
     socket.on('SPIN_ERROR', handleSpinError)
-    socket.on('ERROR', handleGenericError)
     socket.on('GAME_STATE', handleGameState)
-    socket.on('connect', syncGameState)
+    // Request the current game information
+    socket.emit('GET_GAME_STATE', {
+      pin: roomPin,
+    })
 
-    // Request the current game information and attach player identity
-    syncGameState()
+    //console.log('PIN:', roomPin)
   })
 
   onUnmounted(() => {
@@ -173,9 +143,7 @@
     socket.off('TURN_UPDATE', handleTurnUpdate)
     socket.off('GAME_STARTED', handleGameStarted)
     socket.off('SPIN_ERROR', handleSpinError)
-    socket.off('ERROR', handleGenericError)
     socket.off('GAME_STATE', handleGameState)
-    socket.off('connect', syncGameState)
   })
 
   function handleGameState(data: { players: Player[]; currentTurnIndex: number }) {
@@ -185,22 +153,14 @@
 </script>
 
 <template>
-  <div class="game">
-    <h1>Stronger Twister</h1>
-    <div v-if="currentPlayer" class="turn-banner">
-      <div class="turn-icon"></div>
-      <div>
-        <h2 v-if="isMyTurn">It's your turn!</h2>
-        <h2 v-else>It's {{ currentPlayer.name }}'s turn!</h2>
-        <p v-if="isMyTurn">
-          Spin the wheel!
-        </p>
+  <!-- <div class="game"> -->
+    <main class="game-page">
+      <div class="game">
+        <h1>Stronger Twister</h1>
 
-        <p v-else>
-          Waiting for your turn...
-        </p>
-      </div>
-    </div>
+    <h2 v-if="currentPlayer">{{ currentPlayer.name }}&#39;s Turn</h2>
+
+    <p v-if="!isMyTurn">Waiting for the current player...</p>
 
     <div class="spin-card">
       <div class="spin-text">Spin</div>
@@ -261,11 +221,21 @@
       End Turn!
     </button>
   </div>
+  </main>
 </template>
 
 <style>
-  body {
+  /* body {
     margin: 0;
+    background-color: #f2f2f2;
+    font-family: Arial, sans-serif;
+  } */
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
     background-color: #f2f2f2;
     font-family: Arial, sans-serif;
   }
@@ -278,6 +248,13 @@
     border-radius: 20px;
     text-align: center;
   }
+
+  .game-page {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #fffbd6;
+  box-sizing: border-box;
+}
 
   h1 {
     font-size: 30px;
@@ -397,29 +374,4 @@
   .deck-button:hover {
     background-color: #eeeeee;
   }
-
-/* Turn banner */
-
-.turn-banner {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 16px 12px;
-  margin-bottom: 22px;
-
-  background-color: #ffffff;
-  border: 2px solid #222;
-  border-radius: 18px;
-
-  box-shadow: 5px 4px 0px #222;
-
-  text-align: center;
-}
-
-.turn-banner h2 {
-  font-size: 20px;
-  font-weight: 900;
-  margin: 0;
-  color: #222;
-  letter-spacing: 0.5px;
-}
 </style>
