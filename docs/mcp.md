@@ -1,16 +1,15 @@
 # Recommended MCP servers
 
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) servers give your AI coding
-assistant live access to documentation and tools. These three are useful when working in this
+assistant live access to documentation and tools. These two are useful when working in this
 template:
 
-| Server          | URL                                                          | What it's for              |
-| --------------- | ------------------------------------------------------------ | -------------------------- |
-| **Nuxt**        | `https://nuxt.com/mcp`                                       | Nuxt framework docs & APIs |
-| **Nuxt UI**     | `https://ui.nuxt.com/mcp`                                    | Nuxt UI component docs     |
-| **Better Auth** | `https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp` | Better Auth docs & setup   |
+| Server      | URL                       | What it's for              |
+| ----------- | ------------------------- | -------------------------- |
+| **Nuxt**    | `https://nuxt.com/mcp`    | Nuxt framework docs & APIs |
+| **Nuxt UI** | `https://ui.nuxt.com/mcp` | Nuxt UI component docs     |
 
-All three are **remote (HTTP) servers** — nothing to install; each client just needs the URL.
+Both are **remote (HTTP) servers** — nothing to install; each client just needs the URL.
 
 ## Why this is a doc and not a committed config file
 
@@ -32,11 +31,7 @@ copy-paste. Add only the servers you want.
 {
   "mcpServers": {
     "nuxt": { "type": "http", "url": "https://nuxt.com/mcp" },
-    "nuxt-ui": { "type": "http", "url": "https://ui.nuxt.com/mcp" },
-    "better-auth": {
-      "type": "http",
-      "url": "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp"
-    }
+    "nuxt-ui": { "type": "http", "url": "https://ui.nuxt.com/mcp" }
   }
 }
 ```
@@ -46,7 +41,6 @@ Or via the CLI:
 ```bash
 claude mcp add --transport http nuxt https://nuxt.com/mcp
 claude mcp add --transport http nuxt-ui https://ui.nuxt.com/mcp
-claude mcp add --transport http better-auth https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp
 ```
 
 ### Cursor — `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global)
@@ -55,8 +49,7 @@ claude mcp add --transport http better-auth https://mcp.chonkie.ai/better-auth/b
 {
   "mcpServers": {
     "nuxt": { "url": "https://nuxt.com/mcp" },
-    "nuxt-ui": { "url": "https://ui.nuxt.com/mcp" },
-    "better-auth": { "url": "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp" }
+    "nuxt-ui": { "url": "https://ui.nuxt.com/mcp" }
   }
 }
 ```
@@ -67,11 +60,7 @@ claude mcp add --transport http better-auth https://mcp.chonkie.ai/better-auth/b
 {
   "servers": {
     "nuxt": { "type": "http", "url": "https://nuxt.com/mcp" },
-    "nuxt-ui": { "type": "http", "url": "https://ui.nuxt.com/mcp" },
-    "better-auth": {
-      "type": "http",
-      "url": "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp"
-    }
+    "nuxt-ui": { "type": "http", "url": "https://ui.nuxt.com/mcp" }
   }
 }
 ```
@@ -82,8 +71,7 @@ claude mcp add --transport http better-auth https://mcp.chonkie.ai/better-auth/b
 {
   "mcpServers": {
     "nuxt": { "httpUrl": "https://nuxt.com/mcp" },
-    "nuxt-ui": { "httpUrl": "https://ui.nuxt.com/mcp" },
-    "better-auth": { "httpUrl": "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp" }
+    "nuxt-ui": { "httpUrl": "https://ui.nuxt.com/mcp" }
   }
 }
 ```
