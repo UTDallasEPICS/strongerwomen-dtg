@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: "Target environment (prod or stage)"
+        description: 'Target environment (prod or stage)'
         required: true
         type: string
 
@@ -71,13 +71,17 @@ jobs:
             fi
             zip -ry /tmp/migration.zip $FILES
           else
-            echo "No supported ORM detected (expected prisma/ or drizzle/)"
-            exit 1
+            # No database layer: nothing to migrate. The next step is skipped
+            # when ORM=none.
+            echo "ORM=none" >> $GITHUB_ENV
+            echo "No ORM detected; skipping migration."
+            exit 0
           fi
           aws s3 cp /tmp/migration.zip \
             s3://npts-env-bucket/$REPOSITORY/migrations/${{ github.sha }}.zip
 
       - name: Run migration via Lambda
+        if: env.ORM != 'none'
         run: |
           aws lambda invoke \
             --function-name npts-migration-${{ vars.REPOSITORY }}-${{ inputs.environment }} \
