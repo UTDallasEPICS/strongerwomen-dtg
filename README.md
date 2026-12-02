@@ -13,8 +13,6 @@ A classroom game built on Nuxt 4. A teacher opens a session and shares a PIN; st
 ## Stack
 
 - **Framework**: [Nuxt](https://nuxt.com/)
-- **ORM**: [Drizzle](https://orm.drizzle.team/)
-- **Database**: [SQLite](https://sqlite.org/)
 - **UI Framework**: [Nuxt UI](https://ui.nuxt.com/)
 
 ## Getting Started
@@ -24,7 +22,7 @@ See the [Documentation](#documentation) section for topic guides. Otherwise, fol
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
+git clone UTDallasEPICS/sw-dtg
 cd nuxt-template
 ```
 
@@ -47,20 +45,6 @@ cp .env.example .env
 Open `.env` and configure the following:
 
 - `DATABASE_URL`: The SQLite connection string (default: `file:./dev.db`).
-
-### 4. Database Setup
-
-Initialize your SQLite database and run migrations. You will need to run this command anytime you need to change or create a database.
-
-```bash
-pnpm db:migrate
-```
-
-During development, if there are any database changes since the last migration, you will need to generate a new migration.
-
-```bash
-pnpm db:generate
-```
 
 ### 5. Start the development server
 
@@ -90,6 +74,26 @@ Topic guides live in the [`docs/`](docs/) directory:
 
 - [`docs/testing.md`](docs/testing.md) — Vitest testing guide (from-zero, for beginners).
 - [`docs/mcp.md`](docs/mcp.md) — Recommended MCP servers for AI coding assistants.
+
+## Migration Scripts
+
+- **N/A**
+
+## Functional Requirements
+
+- **R-01 : The system shall implement a spinner with at least two categories.**
+- **R-02 : The system will provide user a card with a question and potential answer per spin.**
+- **R-03 : We are going to have a homepage that supports the teacher and the student.**
+- **R-04 : The system shall implement at least 2 categories of cards corresponding to the categories on the spinner.**
+
+## Conceptual Overview
+
+- **Stronger Women: Digital Twister Game project is designed to digitize Dr. Brooke Jone's game designed to teach teenagers about toxic and abusive relationships and how to navigate them. The game has a spinner, where it spins and lands on a certain color, that represents a certain category, and displays a card from that deck.**
+
+## List of User Workflows
+
+- **Students(Young adults)**
+- **Teacher(Supervisor)**
 
 ## Testing
 
