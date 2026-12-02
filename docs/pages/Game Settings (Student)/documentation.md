@@ -94,11 +94,9 @@ The client never modifies room state directly.
 
 The client maps these codes to student-friendly messages such as "Game not found. Check the PIN and try again." and "That name is already in use in this game. Please choose another." Unknown failures fall back to "Unable to join the game right now. Please try again."
 
-### Authentication Middleware
+### Authentication
 
-`server/middleware/auth.ts` still guards all `/api/*` routes except the existing `/api/auth` and `/api/health` prefixes. One narrow exception was added: `POST /api/rooms/:pin/players` is public so students can join without a teacher account. The exception is restricted to the POST method and that specific path; room creation and every other room operation remain protected.
-
-`app/middleware/auth.global.ts` also allows signed-out visitors to reach `/player/join` and `/lobby/student`. Without this, the client route guard would redirect students to `/auth` before they could join. Teacher authentication and authorization behavior is otherwise unchanged.
+The app has no accounts or login, so no API route or page requires a session. Teachers and students reach their pages directly from the homepage, and `POST /api/rooms/:pin/players` is open like every other room route.
 
 ### Room Backend
 

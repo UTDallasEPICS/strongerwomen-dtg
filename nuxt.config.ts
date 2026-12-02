@@ -17,9 +17,4 @@ export default defineNuxtConfig({
   typescript: {
     typeCheck: process.env.NODE_ENV !== 'production',
   },
-  vite: {
-    optimizeDeps: {
-      include: ['better-auth/client/plugins', 'better-auth/vue', 'zod'],
-    },
-  },
 })

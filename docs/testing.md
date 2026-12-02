@@ -329,9 +329,7 @@ just to get green does not count.
 
 This baseline **does not** cover:
 
-- Authentication flows, OTP, or email delivery
 - Database-backed sessions or protected routes
-- File uploads
 - Playwright / browser end-to-end journeys (intentionally separate — NPTS)
 - Deployment or production behavior
 
