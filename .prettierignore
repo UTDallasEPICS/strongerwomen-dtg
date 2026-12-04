@@ -6,8 +6,6 @@ dist
 
 # Prisma and Database
 prisma/migrations
-*.db
-*.db-journal
 
 # Version control
 .git
