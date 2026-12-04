@@ -5,8 +5,7 @@ A classroom game built on Nuxt 4. A teacher opens a session and shares a PIN; st
 ## Features
 
 - **Nuxt 4**: The latest and greatest from the Nuxt team.
-- **Drizzle**: Type-safe ORM for interacting with the database.
-- **SQLite**: Lightweight, zero-configuration database, ideal for development and small-to-medium projects.
+- **Socket.IO**: Realtime rooms, rosters and turns between the teacher and students.
 - **Nuxt UI v4**: Beautiful, accessible, and customizable UI components built with Tailwind CSS.
 - **Vitest**: A ready-to-run testing baseline with an example component test. See [Testing](#testing).
 
@@ -14,6 +13,7 @@ A classroom game built on Nuxt 4. A teacher opens a session and shares a PIN; st
 
 - **Framework**: [Nuxt](https://nuxt.com/)
 - **UI Framework**: [Nuxt UI](https://ui.nuxt.com/)
+- **Realtime**: [Socket.IO](https://socket.io/)
 
 ## Getting Started
 
@@ -22,8 +22,8 @@ See the [Documentation](#documentation) section for topic guides. Otherwise, fol
 ### 1. Clone the repository
 
 ```bash
-git clone UTDallasEPICS/sw-dtg
-cd nuxt-template
+git clone git@github.com:UTDallasEPICS/sw-dtg.git
+cd sw-dtg
 ```
 
 ### 2. Install dependencies
@@ -34,19 +34,7 @@ This project uses `pnpm`, but you can use `npm` as well.
 pnpm install
 ```
 
-### 3. Setup Environment Variables
-
-Copy the example environment file and fill in your details.
-
-```bash
-cp .env.example .env
-```
-
-Open `.env` and configure the following:
-
-- `DATABASE_URL`: The SQLite connection string (default: `file:./dev.db`).
-
-### 5. Start the development server
+### 3. Start the development server
 
 ```bash
 pnpm dev
@@ -54,16 +42,14 @@ pnpm dev
 
 Your application will be available at `http://localhost:3000`.
 
-### 6. Use the app
+### 4. Use the app
 
 Open `http://localhost:3000`. Pick **Teacher** to create a session and get a PIN, or **Student** to join one with that PIN.
 
 ## Project Structure
 
 - `app/`: Frontend code (pages, components, assets, composables).
-- `server/`: Backend code (API routes, Socket.IO plugin, in-memory game rooms, database utilities).
-- `server/db/`: Database schema and seed script (both currently empty).
-- `drizzle/`: Generated migrations.
+- `server/`: Backend code (API routes, Socket.IO plugin, in-memory game rooms).
 - `public/`: Static assets.
 - `tests/`: Automated tests (Vitest).
 - `docs/`: Topic guides (see [Documentation](#documentation)).
