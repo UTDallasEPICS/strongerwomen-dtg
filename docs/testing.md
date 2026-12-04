@@ -329,9 +329,8 @@ just to get green does not count.
 
 This baseline **does not** cover:
 
-- Database-backed sessions or protected routes
 - Playwright / browser end-to-end journeys (intentionally separate — NPTS)
 - Deployment or production behavior
 
-Those need a separately provisioned, disposable test environment with explicit database and
-provider isolation. Start here, and grow coverage deliberately from this foundation.
+Those need a separately provisioned, disposable test environment with explicit provider
+isolation. Start here, and grow coverage deliberately from this foundation.
